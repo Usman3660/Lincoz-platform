@@ -78,8 +78,8 @@ export const EditProfileModal = ({ isOpen, onClose, userToEdit = null }) => {
       setAvatar(targetUser.avatar || '');
       setSkills(targetUser.skills ? targetUser.skills.join(', ') : 'React, Node.js, TypeScript, Cloud Architecture');
 
-      // Super Admin credentials
-      setEditPassword(targetUser.password || 'password123');
+      // Super Admin credentials - leave empty by default so active password is preserved
+      setEditPassword('');
       setShowEditPassword(false);
     }
   }, [targetUser, isOpen]);
@@ -192,9 +192,13 @@ export const EditProfileModal = ({ isOpen, onClose, userToEdit = null }) => {
       }
     }
 
-    // Super Admin credential overrides
+    // Super Admin credential overrides - only update if explicitly changed
     if (isSuperAdmin() || targetUser?.role === 'SUPER_ADMIN' || targetUser?.id === 'usr-admin') {
       if (editPassword && editPassword.trim()) {
+        if (editPassword.trim().length < 6) {
+          alert('Password must be at least 6 characters long.');
+          return;
+        }
         updatedData.password = editPassword.trim();
         updatedData.passwordUpdatedAt = new Date().toISOString();
       }
@@ -507,8 +511,7 @@ export const EditProfileModal = ({ isOpen, onClose, userToEdit = null }) => {
                       type={showEditPassword ? 'text' : 'password'}
                       value={editPassword}
                       onChange={(e) => setEditPassword(e.target.value)}
-                      placeholder="Min 6 characters"
-                      required
+                      placeholder="Leave blank to keep current password"
                       className="w-full pl-3 pr-8 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white font-mono focus:outline-none focus:border-amber-500"
                     />
                     <button
@@ -519,6 +522,9 @@ export const EditProfileModal = ({ isOpen, onClose, userToEdit = null }) => {
                       {showEditPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
                     </button>
                   </div>
+                  <p className="text-[10px] text-slate-400 mt-1">
+                    Leave blank to preserve active database password. Enter new characters to change it.
+                  </p>
                 </div>
               </div>
             </>
@@ -850,7 +856,7 @@ export const EditProfileModal = ({ isOpen, onClose, userToEdit = null }) => {
                   <div>
                     <div className="flex items-center justify-between mb-1">
                       <label className="text-[11px] font-bold text-slate-300">
-                        Super Admin Password *
+                        Super Admin Password
                       </label>
                       <button
                         type="button"
@@ -869,8 +875,7 @@ export const EditProfileModal = ({ isOpen, onClose, userToEdit = null }) => {
                         type={showEditPassword ? 'text' : 'password'}
                         value={editPassword}
                         onChange={(e) => setEditPassword(e.target.value)}
-                        placeholder="Min 6 characters"
-                        required
+                        placeholder="Leave blank to keep current password"
                         className="w-full pl-3 pr-8 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white font-mono focus:outline-none focus:border-amber-500"
                       />
                       <button
@@ -881,6 +886,9 @@ export const EditProfileModal = ({ isOpen, onClose, userToEdit = null }) => {
                         {showEditPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
                       </button>
                     </div>
+                    <p className="text-[10px] text-slate-400 mt-1">
+                      Leave blank to preserve active database password. Enter new characters to change it.
+                    </p>
                   </div>
                 </div>
               )}

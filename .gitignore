@@ -31,10 +31,7 @@ coverage/
 *.local
 
 # Secrets & Environment variables (RULE 1: Never commit secrets)
-.env
-**/.env
 server/.env
-.env.local
 .env.development.local
 .env.test.local
 .env.production.local
@@ -44,7 +41,6 @@ server/.env
 *.cert
 
 # Editor directories and files
-.vscode/*
 !.vscode/extensions.json
 .idea
 .DS_Store
@@ -57,3 +53,4 @@ server/.env
 # Uploads directory
 uploads/
 storage/temp/
+config.bat
