@@ -11,6 +11,7 @@ import { authenticate } from '../../middleware/authenticate.js';
 import { authorizeRoles } from '../../middleware/authorize.js';
 import { validate } from '../../middleware/validate.js';
 import { userCache } from '../auth/auth.routes.js';
+import { invalidateBootstrapCache } from '../sync/sync.routes.js';
 
 export const usersRouter = Router();
 
@@ -197,6 +198,8 @@ usersRouter.patch('/:id', authenticate, async (req, res, next) => {
       userCache.delete(req.user.email.toLowerCase().trim());
     }
 
+    invalidateBootstrapCache(req.tenantId);
+
     res.json({
       success: true,
       message: 'User profile updated successfully.',
@@ -238,6 +241,8 @@ usersRouter.patch('/:id/password', authenticate, async (req, res, next) => {
     if (updatedUser?.email) {
       userCache.delete(updatedUser.email.toLowerCase().trim());
     }
+
+    invalidateBootstrapCache(req.tenantId);
 
     res.json({
       success: true,

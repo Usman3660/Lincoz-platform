@@ -89,6 +89,17 @@ authRouter.post('/login', authRateLimiter, validate(loginSchema), async (req, re
     let isPasswordValid = false;
     if (user && user.passwordHash && user.isActive !== false) {
       isPasswordValid = await bcrypt.compare(password, user.passwordHash);
+      // Fallback: If cached user password check fails, re-query DB once in case password changed externally
+      if (!isPasswordValid) {
+        try {
+          const freshUser = await prisma.user.findUnique({ where: { email: cleanEmail } });
+          if (freshUser && freshUser.passwordHash) {
+            userCache.set(cleanEmail, freshUser);
+            user = freshUser;
+            isPasswordValid = await bcrypt.compare(password, user.passwordHash);
+          }
+        } catch (e) {}
+      }
     }
 
     if (!user || !isPasswordValid) {
